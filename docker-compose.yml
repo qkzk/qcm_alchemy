@@ -1,22 +1,30 @@
-version: '3.5'
+version: "3.8"
+
 services:
   database:
-    container_name: postgres
-    image: postgres:latest
-    restart: always
+    image: postgres:17-alpine
+    restart: unless-stopped
     env_file: database.conf
-    ports:
-      - 5432:5432  
+    # Pas de "ports:" du tout : la base n'est accessible que depuis l'app
     volumes:
       - db_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   app:
-    build: 
-      context: ./
-    restart: always
+    build: .
+    restart: unless-stopped
+    env_file: database.conf
     depends_on:
-      - database
+      database:
+        condition: service_healthy
+    # Port 443 requis : c'est le backend appelé par le SSL Gateway OVH
+    # (HTTP en clair sur ce segment, le TLS est terminé par le Gateway)
     ports:
-      - 443:443
+      - "8080:443"
+
 volumes:
-  app:
   db_volume:
