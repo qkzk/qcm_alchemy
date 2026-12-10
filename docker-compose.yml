@@ -26,5 +26,19 @@ services:
     ports:
       - "8080:443"
 
+  monitor:
+    build: ./monitor
+    restart: unless-stopped
+    env_file: database.conf
+    environment:
+      MAIL_SENDER: qcm.serveur@lyceedesflandres.fr
+      MAIL_TO: leclemenceau@gmail.com
+    volumes:
+      - ./monitor/tokens:/app/tokens
+      # Vue de l'hôte en lecture seule : /proc, /sys, /var/log/auth.log
+      - /:/host:ro
+    depends_on:
+      - database
+      - app
 volumes:
   db_volume:
