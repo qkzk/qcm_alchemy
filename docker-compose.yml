@@ -24,7 +24,7 @@ services:
     # Port 443 requis : c'est le backend appelé par le SSL Gateway OVH
     # (HTTP en clair sur ce segment, le TLS est terminé par le Gateway)
     ports:
-      - "8080:443"
+      - "443:443"
 
   monitor:
     build: ./monitor
