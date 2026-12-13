@@ -646,7 +646,9 @@ class Teacher(UserMixin, db.Model):
         return check_password_hash(self.password, clear_password)
 
     @classmethod
-    def insert(cls, email: str, clear_password: str) -> Union["Teacher", None]:
+    def insert(
+        cls, email: str, clear_password: str, datetime: datetime
+    ) -> Union["Teacher", None]:
         """
         Insert a new teacher in DB and commit.
         Returns `None` if a teacher with same email already exists.
@@ -655,7 +657,7 @@ class Teacher(UserMixin, db.Model):
             print(f"teacher {email} already exists.")
             return None
         password = generate_password_hash(clear_password)
-        teacher = Teacher(email=email, password=password)
+        teacher = Teacher(email=email, password=password, datetime=datetime)
         db.session.add(teacher)
         db.session.commit()
         print(f"successfully inserted {teacher} in database.")

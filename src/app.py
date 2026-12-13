@@ -5,7 +5,7 @@ date: 2022/05/08
 """
 
 import os
-from datetime import timedelta
+from datetime import timedelta, datetime
 import multiprocessing
 
 from flask import (
@@ -434,7 +434,8 @@ def create_app() -> Flask:
                 flash("Email invalide")
                 return redirect(url_for("new_teacher"))
 
-            teacher = Teacher.insert(email, clear_password)
+            now = datetime.now()
+            teacher = Teacher.insert(email, clear_password, now)
             if teacher is not None:
                 print(f"teacher {teacher} inserted... sending mail")
                 confirmation_key = EmailConfirmation.clear(teacher.id).new(teacher.id)
