@@ -3,6 +3,7 @@ title: app
 author: qkzk
 date: 2022/05/08
 """
+
 import os
 from datetime import timedelta
 import multiprocessing
@@ -61,7 +62,6 @@ from .model import (
 )
 from .sendmail import check_email, EmailSender
 
-
 SERVER_PASSWORD_MAIL_ADDRESS = "qcm.serveur@lyceedesflandres.fr"
 RESET_PASSWORD_MAIL_TOPIC = "qcmqkzk: réinitialisez votre mot de passe"
 RESET_PASSWORD_MAIL_CONTENT = """Cher utilisateur de qcmqkzk,
@@ -117,6 +117,7 @@ def clear_records_and_files():
             "EmailConfirmation": EmailConfirmation.clear_old_records(
                 hours=EmailConfirmation.LIFESPAN
             ),
+            "Teacher": Teacher.remove_unconfirmed(),
             "UPLOAD_FOLDER": delete_old_files("UPLOAD_FOLDER"),
             "DOWNLOAD_FOLDER": delete_old_files("DOWNLOAD_FOLDER"),
         }
@@ -345,9 +346,9 @@ def create_app() -> Flask:
 
     @app.after_request
     def add_security_headers(resp):
-        resp.headers[
-            "Content-Security-Policy"
-        ] = "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net d3js.org; img-src * data:; default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src www.youtube-nocookie.com www.youtube.com"
+        resp.headers["Content-Security-Policy"] = (
+            "script-src 'self' 'unsafe-inline' cdn.jsdelivr.net d3js.org; img-src * data:; default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src www.youtube-nocookie.com www.youtube.com"
+        )
         return resp
 
     @app.context_processor

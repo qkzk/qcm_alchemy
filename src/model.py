@@ -5,6 +5,7 @@ date: 2022/05/08
 
 Models used in database and views.
 """
+
 import csv
 import os
 import secrets
@@ -592,11 +593,15 @@ class Teacher(UserMixin, db.Model):
     * qcms
     """
 
+    LIFESPAN: int = 3
+    """Every teacher has 3 hours to validate its account."""
+
     __tablename__ = "teacher"
     id = db.Column("id", db.Integer, primary_key=True)
     email = db.Column("email", db.String(120), unique=True, nullable=False)
     password = db.Column("password", db.String(255), nullable=False)
     is_confirmed = db.Column("is_confirmed", db.Boolean)
+    datetime = db.Column("datetime", db.DateTime)
     qcms = db.relationship(
         "Qcm",
         back_populates="teacher",
@@ -678,6 +683,21 @@ class Teacher(UserMixin, db.Model):
     def is_owner(self, qcm: Qcm) -> bool:
         """True iff the QCM is owned by the teacher"""
         return qcm.id_teacher == self.id
+
+    @classmethod
+    def remove_unconfirmed(cls):
+        """
+        Remove all teacher which are:
+        - not confirmed,
+        - created more than 3 hours ago.
+        """
+        now = datetime.now()
+        hours_ago = now - timedelta(hours=cls.LIFESPAN)
+        deleted = cls.query.filter(
+            not cls.is_confirmed and cls.datetime < hours_ago
+        ).delete()
+        db.session.commit()
+        return deleted
 
     def __repr__(self):
         return f"Teacher({self.email})"
