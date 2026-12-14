@@ -11,6 +11,6 @@ def alert(label, detail) -> str:
 
 
 def send(subject, content):
-    EmailSender.send_message(
+    EmailSender(
         sender=AppSettings.SENDER, to=AppSettings.TO, subject=subject, content=content
     ).send_message()

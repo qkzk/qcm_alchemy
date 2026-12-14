@@ -11,26 +11,32 @@ from constants import AppSettings
 from inform import alert, ok
 
 
-def check_app(lines):
-    """L'app répond-elle ?"""
+def get_app_status() -> int | Exception:
     try:
         req = urllib.request.Request(
             AppSettings.APP_URL, headers={"Host": "qcmqkzk.fr"}
         )
         with urllib.request.urlopen(req, timeout=10) as r:
-            if r.status == 200:
-                ok_line = ok("app:", "répond 200")
-            else:
-                ok_line = None
-                lines.append(alert("app:", f"code {r.status}"))
+            return r.status
     except Exception as e:
-        ok_line = None
-        lines.append(alert("app:", f"injoignable : {e}"))
-    lines.append(ok_line or "")
+        return e
+
+
+def check_app(lines):
+    """L'app répond-elle ?"""
+    status_code = get_app_status()
+    if isinstance(status_code, Exception):
+        lines.append(alert("app:", f"injoignable : {status_code}"))
+    elif status_code == 200:
+        lines.append(ok("app:", "répond 200"))
+    else:
+        lines.append(alert("app:", f"code {status_code}"))
 
 
 def read_load(lines: list[str]):
-    loads = open("/host/proc/loadavg").read()
+    with open("/host/proc/loadavg") as f:
+        loads = f.read()
+
     load0 = float(loads.split()[0])
     if load0 > AppSettings.LOAD_LIMIT:
         lines.append(alert("charge:", f"{load0} > {AppSettings.LOAD_LIMIT}"))
@@ -103,7 +109,7 @@ def update_users_state(count: int, now: datetime) -> int | None:
 def check_users(lines: list[str], now: datetime):
     """Nombre de comptes ; alerte si ça bouge anormalement."""
     count = query_users()
-    prev = update_users_state(count)
+    prev = update_users_state(count, now)
 
     detail = f"{count} comptes"
     if prev is not None:
@@ -118,26 +124,26 @@ def check_logins(lines):
     """Connexions SSH des dernières 24h selon auth.log de l'hôte."""
     cutoff = datetime.now() - timedelta(hours=24)
     accepted = []
-    for path in ("/host/var/log/auth.log",):
-        if not os.path.exists(path):
-            continue
-        with open(path, errors="replace") as f:
-            for line in f:
-                if "Accepted" in line:
-                    # ex: Dec 10 03:22:01 vps sshd[123]: Accepted publickey for debian from 1.2.3.4
-                    parts = line.split()
-                    try:
-                        when = datetime.strptime(f"{parts[0]} {parts[1]}", "%b %d")
-                        when = when.replace(year=datetime.now().year)
-                    except ValueError:
-                        when = None
-                    if (
-                        when
-                        and when < cutoff.replace(tzinfo=None)
-                        and when.month != datetime.now().month
-                    ):
-                        pass  # bascule d'année gérée sommairement
-                    accepted.append(" ".join(parts[:12]))
+    path = "/host/var/log/auth.log"
+    if not os.path.exists(path):
+        lines.append(alert("log", "aucun fichier de logs pour ssh"))
+    with open(path, errors="replace") as f:
+        for line in f:
+            if "Accepted" in line:
+                # ex: Dec 10 03:22:01 vps sshd[123]: Accepted publickey for debian from 1.2.3.4
+                parts = line.split()
+                try:
+                    when = datetime.strptime(f"{parts[0]} {parts[1]}", "%b %d")
+                    when = when.replace(year=datetime.now().year)
+                except ValueError:
+                    when = None
+                if (
+                    when
+                    and when < cutoff.replace(tzinfo=None)
+                    and when.month != datetime.now().month
+                ):
+                    pass  # bascule d'année gérée sommairement
+                accepted.append(" ".join(parts[:12]))
     if not accepted:
         lines.append(ok("connexions SSH 24h:", "aucune"))
     else:

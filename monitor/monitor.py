@@ -18,7 +18,7 @@ TZ = ZoneInfo("Europe/Paris")
 def build_report():
     now = datetime.now(TZ)
     lines = [f"Rapport VPS — {now:%Y-%m-%d %H:%M %Z}", ""]
-    check_app(lines, lines)
+    check_app(lines)
     check_metrics(lines)
     check_users(lines, now)
     check_logins(lines)
