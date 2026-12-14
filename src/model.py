@@ -657,7 +657,9 @@ class Teacher(UserMixin, db.Model):
             print(f"teacher {email} already exists.")
             return None
         password = generate_password_hash(clear_password)
-        teacher = Teacher(email=email, password=password, datetime=datetime)
+        teacher = Teacher(
+            email=email, password=password, datetime=datetime, is_confirmed=False
+        )
         db.session.add(teacher)
         db.session.commit()
         print(f"successfully inserted {teacher} in database.")
@@ -693,11 +695,11 @@ class Teacher(UserMixin, db.Model):
         - not confirmed,
         - created more than 3 hours ago.
         """
-        now = datetime.now()
-        hours_ago = now - timedelta(hours=cls.LIFESPAN)
+        hours_ago = datetime.now() - timedelta(hours=cls.LIFESPAN)
         deleted = cls.query.filter(
-            not cls.is_confirmed and cls.datetime < hours_ago
-        ).delete()
+            not cls.is_confirmed,  # couvre aussi is_confirmed = NULL
+            cls.datetime < hours_ago,
+        ).delete(synchronize_session=False)
         db.session.commit()
         return deleted
 
