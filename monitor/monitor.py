@@ -37,9 +37,6 @@ def next_run():
 
 def main():
     while True:
-        wait = (next_run() - datetime.now(TZ)).total_seconds()
-        print(f"prochain rapport dans {wait / 3600:.1f} h", flush=True)
-        time.sleep(max(wait, 1))
         try:
             subject, content = build_report()
             send(subject, content)
@@ -49,6 +46,9 @@ def main():
                 send("VPS: monitoring en échec", f"<pre>{e!r}</pre>")
             except Exception as e2:
                 print("envoi impossible:", repr(e2), flush=True)
+        wait = (next_run() - datetime.now(TZ)).total_seconds()
+        print(f"prochain rapport dans {wait / 3600:.1f} h", flush=True)
+        time.sleep(max(wait, 1))
 
 
 if __name__ == "__main__":
