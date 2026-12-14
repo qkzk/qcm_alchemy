@@ -1,0 +1,11 @@
+debian
+azeQSD123vpsdebian
+
+postbres:
+
+db
+POSTGRES_USER=quentin
+POSTGRES_PASSWORD=qcm
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DB=qcm

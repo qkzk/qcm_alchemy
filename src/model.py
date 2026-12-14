@@ -697,7 +697,7 @@ class Teacher(UserMixin, db.Model):
         """
         hours_ago = datetime.now() - timedelta(hours=cls.LIFESPAN)
         deleted = cls.query.filter(
-            not cls.is_confirmed,  # couvre aussi is_confirmed = NULL
+            cls.is_confirmed == False,  # couvre aussi is_confirmed = NULL
             cls.datetime < hours_ago,
         ).delete(synchronize_session=False)
         db.session.commit()
