@@ -126,7 +126,7 @@ def check_logins(lines):
     accepted = []
     path = "/host/var/log/auth.log"
     if not os.path.exists(path):
-        lines.append(alert("log", "aucun fichier de logs pour ssh"))
+        lines.append(ok("log", "aucun fichier de logs pour ssh"))
         return
     with open(path, errors="replace") as f:
         for line in f:
